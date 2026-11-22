@@ -1,0 +1,17 @@
+services:
+  db:
+    image: postgres:16-alpine # образ db
+    environment:
+      POSTGRES_USER: admin 
+      POSTGRES_PASSWORD: password 
+      POSTGRES_DB: mydb
+    ports:
+      - "5432:5432" # проброс порта из контейнера на хост
+    volumes:
+      - ./out:/out
+      - ./db/01_create_tables.sql:/docker-entrypoint-initdb.d/01_create_tables.sql # закидываем в контейнер скрипт для создания таблиц
+      - ./db/02_insert_data.sql:/docker-entrypoint-initdb.d/02_insert_data.sql # закидываем скрипт для наполнения таблиц
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:
