@@ -1,3 +1,13 @@
+# Генерация датасетов
+
+```
+python3 -m venv .env
+pip install Faker
+python data_generator.py
+```
+
+Генерация может происходить долго (5-10 минут)
+
 # Запуск контейнера
 
 ```
