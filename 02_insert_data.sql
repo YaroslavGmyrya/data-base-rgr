@@ -1,0 +1,7 @@
+\copy region (region_id, name, code, time_zone) FROM 'region.csv' CSV HEADER
+\copy site (site_id, region_id, site_code, name, address, latitude, longitude, ground_elevation_m, tower_height_m, site_type, commissioned_at) FROM 'site.csv' CSV HEADER
+\copy equipment_model (model_id, vendor, model_name, max_cells, max_bandwidth_mhz, supported_bands, tx_antennas, rx_antennas, max_tx_power_dbm, supports_ca, max_dl_modulation, release_3gpp) FROM 'equipment_model.csv' CSV HEADER
+\copy enodeb (enodeb_id, site_id, model_id, mcc, mnc, enb_id, name, serial_no, ip_address, sw_version, status, installed_at, last_seen_at) FROM 'enodeb.csv' CSV HEADER
+\copy cell (cell_id, enodeb_id, local_cell_id, pci, earfcn_dl, band, duplex_mode, bandwidth_mhz, tac, tx_antennas, azimuth_deg, mech_tilt_deg, elec_tilt_deg, tx_power_dbm, status) FROM 'cell.csv' CSV HEADER
+\copy ue_device (ue_id, imsi, imei, vendor, model, release_3gpp, lte_category_dl, lte_category_ul, max_dl_mimo_layers, max_ul_mimo_layers, ue_rx_antennas, ca_max_dl_cc, ca_max_ul_cc, ca_max_agg_bw_dl_mhz, ca_combos, dl_max_modulation, ul_max_modulation, supported_bands, supports_volte) FROM 'ue_device.csv' CSV HEADER
+\copy handover_event (ho_id, ue_id, source_cell_id, target_cell_id, occurred_at, ho_type, interface, trigger_event, source_rsrp_dbm, target_rsrp_dbm, interruption_ms, result, failure_cause, is_ping_pong) FROM 'handover_event.csv' CSV HEADER
