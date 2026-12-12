@@ -1,4 +1,3 @@
--- 1. Список сущностей
 -- Запрос 1. Список всех базовых станций (eNodeB)
 SELECT
     enodeb_id,
@@ -14,31 +13,39 @@ ORDER BY name;
 
 -- Запрос 2. Список всех абонентских устройств (UE)
 SELECT
-    ue_id,
-    imsi,
-    vendor,
-    model,
-    lte_category_dl,
-    supports_volte
-FROM public.ue_device
-ORDER BY vendor, model;
+    imei,
+    COUNT(DISTINCT imsi) AS unique_imsi_count,
+    COUNT(DISTINCT ue_id) AS unique_devices_count,
+    ARRAY_AGG(DISTINCT imsi) AS associated_imsi,
+    ARRAY_AGG(DISTINCT vendor) AS device_vendors,
+    ARRAY_AGG(DISTINCT model) AS device_models
+FROM ue_device
+GROUP BY imei
+HAVING COUNT(DISTINCT imsi) > 1
+ORDER BY unique_imsi_count DESC;
 
 
--- 2. Поиск по условию
+
 -- Запрос 3. Поиск проблемных хэндоверов (пинг-понг или слабый сигнал < -110 dBm)
 SELECT
-    ho_id,
-    ue_id,
     source_cell_id,
     target_cell_id,
-    occurred_at,
-    target_rsrp_dbm,
-    result,
-    is_ping_pong
-FROM public.handover
-WHERE is_ping_pong = TRUE
-   OR target_rsrp_dbm < -110
-ORDER BY occurred_at DESC;
+    COUNT(*) AS total_handovers,
+    COUNT(*) FILTER (
+        WHERE is_ping_pong = TRUE
+    ) AS ping_pong_count,
+    ROUND(
+        100.0 * COUNT(*) FILTER (
+            WHERE is_ping_pong = TRUE
+        ) / COUNT(*),
+        2
+    ) AS ping_pong_rate
+FROM handover_event
+WHERE occurred_at >= CURRENT_TIMESTAMP - INTERVAL '30 days'
+GROUP BY source_cell_id, target_cell_id
+HAVING COUNT(*) >= 10
+ORDER BY ping_pong_rate DESC, ping_pong_count DESC;
+
 
 
 -- Запрос 4. Поиск активных сот (on_air) с полосой >= 10 МГц и мощностью >= 40 dBm
@@ -59,7 +66,6 @@ ORDER BY cell_id;
 
 
 
--- 3. Агрегация данных
 -- Запрос 5. Статистика сот по статусам и диапазонам
 SELECT
     status,
@@ -82,7 +88,6 @@ GROUP BY u.vendor
 ORDER BY handover_count DESC;
 
 
--- 4. Сводные отчеты с использованием JOIN
 -- Запрос 7. Сводный отчет: регион + площадка + базовая станция
 SELECT
     r.name AS region_name,
@@ -115,7 +120,6 @@ ORDER BY h.occurred_at DESC
 LIMIT 50;
 
 
--- 5. Аналитика по временным периодам
 -- Запрос 9. Отчет по количеству хэндоверов по дням за 2026 год
 SELECT
     DATE(occurred_at) AS ho_date,
